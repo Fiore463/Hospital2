@@ -60,12 +60,17 @@ def estado_version(version, ultima, vencimiento):
 # MARIANA SALAZAR: conexión a MySQL (XAMPP: usuario root, sin contraseña)
 # ---------------------------------------------------------------
 def conectar():
+    opciones = {}
+    # TiDB Cloud exige TLS: en producción define DB_SSL=true
+    if os.environ.get("DB_SSL", "false").lower() == "true":
+        opciones = {"ssl_disabled": False, "ssl_verify_cert": True}
     return mysql.connector.connect(
         host=os.environ.get("DB_HOST", "localhost"),
         user=os.environ.get("DB_USER", "root"),
         password=os.environ.get("DB_PASSWORD", ""),
         database=os.environ.get("DB_NAME", "hospital"),
         port=int(os.environ.get("DB_PORT", "3306")),
+        **opciones,
     )
 
 
