@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block titulo %}Perfil de {{ emp.nombre }}{% endblock %}
+{% block contenido %}
+{% set pendientes = docs|selectattr('estado','equalto','Pendiente')|list|length %}
+{% set es_profesional = session.get('rol') == 'profesional' %}
+<h1>{% if es_profesional %}Mi expediente{% else %}{{ emp.nombre }}{% endif %}</h1>
+<p class="sub">{% if es_profesional %}{{ emp.nombre }} · {% endif %}Perfil: {{ emp.perfil|capitalize }} · Ingreso: {{ emp.fecha_ingreso }} · Correo: {{ emp.correo }}</p>
+<p class="estado-expediente {{ 'completo' if pendientes == 0 else 'incompleto' }}">
+Expediente {{ 'completo' if pendientes == 0 else 'incompleto' }}{% if pendientes %} · {{ pendientes }} documento{{ '' if pendientes == 1 else 's' }} pendiente{{ '' if pendientes == 1 else 's' }}{% endif %}
+</p>
+
+{% macro fila_documento(d) %}
+<tr class="{{ 'alerta' if d.id in doc_pendientes }}">
+<td>{{ d.documento }}{% if d.id in doc_pendientes %} <span class="badge pendiente">Esperando aprobación</span>{% endif %}</td>
+<td class="{{ d.estado|lower|replace(' ', '') }}">{% if session.get('rol') == 'editor' %}<a href="/documentos/editar/{{ d.id }}">{{ d.estado }}</a>{% else %}{{ d.estado }}{% endif %}</td>
+<td>{{ d.versiones }}</td>
+<td>
+{% if d.imagen %}<a href="/documentos/{{ d.id }}/imagen">Ver imagen</a>{% else %}<a href="/documentos/{{ d.id }}/versiones">Ver versiones</a>{% endif %}
+{% if session.get('rol') == 'editor' %} | <a href="/documentos/{{ d.id }}/subir">Subir</a>{% endif %}
+{% if es_profesional %} | <a href="/documentos/{{ d.id }}/solicitar">Solicitar cambio</a>{% endif %}
+</td>
+</tr>
+{% endmacro %}
+{% set datos_personales = ['Pasaporte', 'Partida de nacimiento'] %}
+{% set docs_perfil = docs|rejectattr('documento', 'in', datos_personales)|list %}
+{% set docs_personales = docs|selectattr('documento', 'in', datos_personales)|list %}
+
+<!-- La tabla grande de documentos vive aquí, dentro del perfil del colaborador -->
+<h2 class="seccion">Documentos del perfil</h2>
+<table>
+<tr><th>Documento</th><th>Estado</th><th>Versiones</th><th>Archivos</th></tr>
+{% for d in docs_perfil %}{{ fila_documento(d) }}{% endfor %}
+</table>
+
+{% if docs_personales %}
+<h2 class="seccion">Datos personales</h2>
+<table>
+<tr><th>Documento</th><th>Estado</th><th>Versiones</th><th>Archivos</th></tr>
+{% for d in docs_personales %}{{ fila_documento(d) }}{% endfor %}
+</table>
+{% endif %}
+
+{% if es_profesional %}
+<div class="acciones"><a class="boton" href="/datos/solicitar">Cambiar mis datos</a></div>
+{% endif %}
+
+<h2 class="seccion">Historial de solicitudes</h2>
+<table>
+<tr><th>Fecha</th><th>Solicitud</th><th>Estado</th><th>Respuesta</th></tr>
+{% for h in historial %}
+<tr>
+<td>{{ h.fecha_solicitud }}</td>
+<td>{% if h.tipo == 'documento' %}{{ h.documento }}{% if h.archivo_nombre %} · {{ h.archivo_nombre }}{% endif %}{% else %}Datos personales{% endif %}{% if h.motivo %}<br><small>{{ h.motivo }}</small>{% endif %}</td>
+<td><span class="badge {{ 'pendiente' if h.estado == 'Pendiente' else ('completo' if h.estado == 'Aprobada' else 'incompleto') }}">{{ h.estado }}</span></td>
+<td>{{ h.respuesta or "-" }}</td>
+</tr>
+{% else %}
+<tr><td colspan="4">Todavía no hay solicitudes.</td></tr>
+{% endfor %}
+</table>
+
+<div class="acciones">
+<a class="boton" href="/empleados/{{ emp.id }}/descargar">Descargar expediente (ZIP)</a>
+{% if not es_profesional %}<a class="boton gris" href="/empleados">Volver al listado</a>{% endif %}
+</div>
+{% endblock %}

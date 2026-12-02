@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}{% endblock %} - Hospital de Diagnóstico</title>
+<link rel="icon" href="{{ url_for('static', filename='favicon.png') }}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="cabecera">
+<a class="marca" href="/"><img src="{{ url_for('static', filename='logo_blanco.png') }}" alt="Hospital de Diagnóstico - Excelencia en medicina"></a>
+<span class="area">Expedientes digitales del personal</span>
+<nav>
+{% if session.get('rol') == 'profesional' %}
+<a href="/mi-expediente" class="{% if request.path == '/mi-expediente' %}activo{% endif %}">Mi expediente</a>
+<a href="/datos/solicitar" class="{% if request.path == '/datos/solicitar' %}activo{% endif %}">Cambiar mis datos</a>
+{% else %}
+<a href="/" class="{% if request.path == '/' %}activo{% endif %}">Dashboard</a>
+<a href="/empleados" class="{% if request.path == '/empleados' %}activo{% endif %}">Colaboradores</a>
+<a href="/empleados/nuevo" class="{% if request.path == '/empleados/nuevo' %}activo{% endif %}">Registrar colaborador</a>
+{% endif %}
+{% if session.get('rol') == 'editor' %}
+<a href="/solicitudes" class="{% if request.path == '/solicitudes' %}activo{% endif %}">Solicitudes</a>
+<a href="/solicitudes-acceso" class="{% if request.path == '/solicitudes-acceso' %}activo{% endif %}">Accesos</a>
+<a href="/cuentas" class="{% if request.path == '/cuentas' %}activo{% endif %}">Cuentas</a>
+<a href="/bitacora" class="{% if request.path == '/bitacora' %}activo{% endif %}">Bitácora</a>
+{% endif %}
+  <a href="/manual">Ayuda</a>
+</nav>
+{% if session.get('correo') %}
+<div class="sesion">
+<span class="usuario-sesion">{{ session.get('nombre') }}</span>
+<a class="boton-salir" href="/salir">Cerrar sesión</a>
+</div>
+{% endif %}
+</header>
+<main class="contenedor">
+{% block contenido %}{% endblock %}
+{% if error %}
+<div class="modal-fondo" id="modal-error" onclick="if(event.target===this)cerrarModal()">
+<div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modal-titulo">
+<img class="modal-icono" src="{{ url_for('static', filename='iconos/alerta.svg') }}" alt="">
+<h2 id="modal-titulo">Revisa este dato</h2>
+<p>{{ error }}</p>
+<button type="button" onclick="cerrarModal()">Entendido</button>
+</div>
+</div>
+<script>function cerrarModal(){var m=document.getElementById('modal-error');if(m){m.remove();}}</script>
+{% endif %}
+</main>
+<footer class="pie">
+<div class="sedes">
+<span><strong>Colonia Médica</strong> · 2505-5700</span>
+<span><strong>Colonia Escalón</strong> · 2506-2000</span>
+<span><strong>Santa Elena</strong> · 2304-4000</span>
+</div>
+<div class="valores">Respeto · Honestidad · Responsabilidad · Compromiso · Sensibilidad · Profesionalismo · Entrega</div>
+</footer>
+</body>
+</html>

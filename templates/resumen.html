@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block titulo %}Dashboard{% endblock %}
+{% block contenido %}
+<section class="hero">
+<div>
+<p class="hero-etiqueta">Recursos Humanos</p>
+<h1>Expedientes digitales del personal</h1>
+<p>Excelencia en medicina empieza por un equipo con su documentación al día.</p>
+<p class="hero-botones"><a class="boton claro" href="/empleados/nuevo">Registrar colaborador</a> <a class="boton" href="/empleados">Ver colaboradores</a> <a class="boton" href="/vencimientos">Ver próximos a vencer</a></p>
+</div>
+</section>
+
+<h2 class="seccion">Estado de los expedientes</h2>
+<p class="sub">Total de colaboradores: <strong>{{ total }}</strong> · Expedientes completos: <strong>{{ porcentaje }}%</strong></p>
+<div class="barra"><div class="relleno" style="width: {{ porcentaje }}%"></div></div>
+<div class="tarjetas">
+<div class="tarjeta completo"><span class="numero">{{ completos }}</span>Expedientes completos</div>
+<div class="tarjeta incompleto"><span class="numero">{{ incompletos }}</span>Expedientes incompletos</div>
+{% if sin_checklist > 0 %}
+<div class="tarjeta sinchecklist"><span class="numero">{{ sin_checklist }}</span>Sin documentos requeridos</div>
+{% endif %}
+</div>
+
+<h2 class="seccion">Documentos</h2>
+<div class="tarjetas">
+<div class="tarjeta completo"><span class="numero">{{ docs_vigentes }}</span>Documentos vigentes</div>
+<div class="tarjeta incompleto"><span class="numero">{{ docs_vencidos }}</span>Documentos vencidos</div>
+<div class="tarjeta sinchecklist"><span class="numero">{{ docs_sin_archivo }}</span>Documentos sin archivo</div>
+</div>
+
+<h2 class="seccion">Avisos</h2>
+<div class="tarjetas">
+<a class="tarjeta incompleto" href="/vencimientos"><span class="numero">{{ avisos_vencidos }}</span>Documentos ya vencidos</a>
+<a class="tarjeta sinchecklist" href="/vencimientos"><span class="numero">{{ avisos_por_vencer }}</span>Vencen en los próximos 30 días</a>
+</div>
+
+{% if session.get('rol') == 'editor' %}
+<h2 class="seccion">Pendientes de revisión</h2>
+<div class="tarjetas">
+<a class="tarjeta sinchecklist" href="/solicitudes"><span class="numero">{{ solicitudes_pendientes }}</span>Solicitudes de cambio</a>
+<a class="tarjeta sinchecklist" href="/solicitudes-acceso"><span class="numero">{{ accesos_pendientes }}</span>Solicitudes de acceso</a>
+</div>
+{% endif %}
+
+<h2 class="seccion">Tablas</h2>
+<div class="portales">
+<a class="portal" href="/empleados"><img class="icono" src="{{ url_for('static', filename='iconos/empleados.svg') }}" alt=""><strong>Colaboradores</strong><span class="txt">Cada colaborador con el estado de sus documentos</span></a>
+<a class="portal" href="/documentos"><img class="icono" src="{{ url_for('static', filename='iconos/documentos.svg') }}" alt=""><strong>Documentos</strong><span class="txt">Todos los documentos, sus versiones y archivos</span></a>
+<a class="portal" href="/checklist"><img class="icono" src="{{ url_for('static', filename='iconos/checklist.svg') }}" alt=""><strong>Checklist por perfil</strong><span class="txt">Qué documentos exige cada perfil</span></a>
+</div>
+
+<h2 class="seccion">Colaboradores por perfil</h2>
+<div class="portales">
+<a class="portal" href="/empleados?perfil=administrativo"><img class="icono" src="{{ url_for('static', filename='iconos/administrativo.svg') }}" alt=""><strong>Administrativo</strong><span class="txt">Solo el personal administrativo</span></a>
+<a class="portal" href="/empleados?perfil=medico"><img class="icono" src="{{ url_for('static', filename='iconos/medico.svg') }}" alt=""><strong>Médico</strong><span class="txt">Solo los médicos</span></a>
+<a class="portal" href="/empleados?perfil=enfermeria"><img class="icono" src="{{ url_for('static', filename='iconos/enfermeria.svg') }}" alt=""><strong>Enfermería</strong><span class="txt">Solo el personal de enfermería</span></a>
+</div>
+
+<h2 class="seccion">Documentos por tipo</h2>
+<nav class="pestanas">
+{% for t in ["DUI", "Título", "Antecedentes Penal", "Solvencia PNP", "Colegiatura médica", "Especialidad", "Junta de Vigilancia"] %}<a href="/documentos?tipo={{ t|urlencode }}">{{ t }}</a>{% endfor %}
+</nav>
+
+<h2 class="seccion">Detalle por colaborador</h2>
+<table>
+<tr><th>Colaborador</th><th>Perfil</th><th>Vigentes</th><th>Vencidos</th><th>Sin archivo</th><th>Requeridos</th><th>Clasificación</th></tr>
+{% for d in detalle %}
+<tr>
+<td>{{ d.nombre }}</td>
+<td><span class="perfil {{ d.perfil }}">{{ d.perfil|capitalize }}</span></td>
+<td>{{ d.vigentes }}</td>
+<td>{{ d.vencidos }}</td>
+<td>{{ d.sin_archivo }}</td>
+<td>{{ d.total }}</td>
+<td><span class="badge {{ d.clase }}">{{ d.texto }}</span></td>
+</tr>
+{% else %}
+<tr><td colspan="7">No hay colaboradores registrados.</td></tr>
+{% endfor %}
+</table>
+{% endblock %}

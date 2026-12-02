@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Cuentas de usuario{% endblock %}
+{% block contenido %}
+<h1>Cuentas de usuario</h1>
+<p class="sub">Quién puede entrar al sistema y con qué rol.</p>
+<div class="acciones"><a class="boton" href="/cuentas/nueva">Nueva cuenta</a></div>
+<table>
+<tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Colaborador ligado</th></tr>
+{% for f in filas %}
+<tr>
+<td>{{ f.nombre }}</td>
+<td>{{ f.correo }}</td>
+<td>{{ f.rol|capitalize }}</td>
+<td>{{ f.colaborador or "-" }}</td>
+</tr>
+{% else %}
+<tr><td colspan="4">No hay cuentas creadas.</td></tr>
+{% endfor %}
+</table>
+<div class="acciones"><a class="boton gris" href="/solicitudes-acceso">Solicitudes de acceso</a></div>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block titulo %}Bienvenida{% endblock %}
+{% block contenido %}
+<section class="bienvenida">
+  <div class="bienvenida-texto">
+    <p class="hero-etiqueta">Hospital de Diagnóstico · Recursos Humanos</p>
+    <h1>Bienvenido al sistema de expedientes digitales</h1>
+    <p>Aquí se llevan los documentos del personal: qué se entrega, qué está vigente y qué está por vencer, todo en un solo lugar y con registro de cada cambio.</p>
+    <ul class="bienvenida-lista">
+      <li>Expedientes completos y pendientes por perfil</li>
+      <li>Avisos de documentos próximos a vencer</li>
+      <li>Cambios revisados por un editor antes de aplicarse</li>
+    </ul>
+  </div>
+  <div class="login-card">
+    <h2>Iniciar sesión</h2>
+    <form method="post" action="/login" class="login-form">
+      <label for="correo">Correo</label>
+      <input type="email" id="correo" name="correo" required autocomplete="username">
+      <label for="clave">Contraseña</label>
+      <input type="password" id="clave" name="clave" required autocomplete="current-password">
+      <button type="submit">Entrar</button>
+    </form>
+    <div class="separador"><span>o</span></div>
+    <a class="boton boton-ms" href="/login/microsoft">Entrar con Microsoft</a>
+    <p class="login-ayuda">¿No tienes acceso? <a href="/acceso/solicitar">Solicítalo aquí</a>.</p>
+  </div>
+</section>
+{% endblock %}

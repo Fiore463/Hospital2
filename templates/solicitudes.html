@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block titulo %}Solicitudes de cambio{% endblock %}
+{% block contenido %}
+<h1>Solicitudes de cambio</h1>
+<p class="sub">Cambios que pidieron los profesionales. Nada cambia en el expediente hasta que lo apruebes.</p>
+{% for f in filas %}
+<section class="formulario" style="max-width:100%;margin-bottom:16px">
+<h2 class="seccion">{{ f.colaborador }} · {{ f.documento or "Datos personales" }}</h2>
+<p class="sub">Pidió: {{ f.correo_solicita }} · Fecha: {{ f.fecha_solicitud }}{% if f.motivo %} · Motivo: {{ f.motivo }}{% endif %}</p>
+{% if f.tipo == 'documento' %}
+<p>Archivo: <a href="/solicitudes/{{ f.id }}/archivo">{{ f.archivo_nombre }}</a>{% if f.fecha_vencimiento %} · Vence: {{ f.fecha_vencimiento }}{% endif %}</p>
+{% elif f.datos %}
+<table>
+<tr><th>Campo</th><th>Nuevo valor</th></tr>
+<tr><td>Nombre completo</td><td>{{ f.datos.nombre }}</td></tr>
+<tr><td>Correo</td><td>{{ f.datos.correo }}</td></tr>
+</table>
+{% endif %}
+<div class="acciones">
+<form method="POST" action="/solicitudes/{{ f.id }}/aprobar" style="display:inline"><button type="submit">Aprobar</button></form>
+<form method="POST" action="/solicitudes/{{ f.id }}/rechazar" style="display:inline">
+<input type="text" name="respuesta" placeholder="Motivo del rechazo" maxlength="255">
+<button type="submit" class="peligro">Rechazar</button>
+</form>
+</div>
+</section>
+{% else %}
+<p>No hay solicitudes pendientes.</p>
+{% endfor %}
+<div class="acciones"><a class="boton gris" href="/">Volver al dashboard</a></div>
+{% endblock %}

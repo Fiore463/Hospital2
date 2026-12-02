@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Solicitar cambio de documento{% endblock %}
+{% block contenido %}
+<h1>Solicitar cambio</h1>
+<p>Documento: <strong>{{ doc.documento }}</strong><br>
+Tu solicitud se guarda como pendiente. Un editor la aprobará o la rechazará; hasta entonces tu versión actual sigue vigente.</p>
+<form method="POST" action="/documentos/{{ doc.id }}/solicitar" enctype="multipart/form-data" class="formulario">
+<label for="archivo">Archivo</label>
+{% if con_imagen %}
+<input type="file" id="archivo" name="archivo" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
+<p>Permitidos: .pdf, .doc, .docx, .png o .jpg. Tamaño máximo: {{ tamano_kb }} KB.</p>
+{% else %}
+<input type="file" id="archivo" name="archivo" accept=".pdf,.doc,.docx">
+<p>Permitidos: .pdf, .doc o .docx. Tamaño máximo: {{ tamano_kb }} KB.</p>
+{% endif %}
+<label for="fecha_vencimiento">Fecha de vencimiento{% if requiere_fecha %} (obligatoria){% else %} (opcional){% endif %}</label>
+<input type="date" id="fecha_vencimiento" name="fecha_vencimiento">
+<label for="motivo">Motivo (opcional)</label>
+<input type="text" id="motivo" name="motivo" maxlength="255">
+<button type="submit">Enviar solicitud</button>
+</form>
+<div class="acciones"><a class="boton gris" href="/mi-expediente">Volver a mi expediente</a></div>
+{% endblock %}

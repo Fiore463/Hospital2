@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block titulo %}Ayuda{% endblock %}
+{% block contenido %}
+<h1>Ayuda del sistema</h1>
+<p class="sub">Guía rápida para usar el sistema de expedientes. Si algo no funciona, revisa la sección de emergencias.</p>
+
+<h2 class="seccion">Cómo entrar</h2>
+<ul>
+<li>Entra con tu cuenta de Microsoft: toca <b>Entrar con Microsoft</b>.</li>
+<li>O escribe tu correo y tu contraseña en la página de inicio de sesión.</li>
+<li>Sin sesión iniciada, todas las páginas te llevan al inicio de sesión.</li>
+<li>Tu correo tiene que estar registrado en el sistema. Si no está, pide que lo registren.</li>
+</ul>
+
+<h2 class="seccion">Qué puede hacer cada rol</h2>
+<ul>
+<li><b>Editor:</b> puede registrar colaboradores, subir documentos, cambiar estados y eliminar colaboradores sin avance.</li>
+<li><b>Visor:</b> solo puede ver los expedientes, los documentos y las versiones.</li>
+<li><b>Profesional:</b> solo ve su propio expediente en Mi expediente. Sus cambios van como solicitud y un editor los aprueba o rechaza.</li>
+</ul>
+
+<h2 class="seccion">Tareas comunes</h2>
+<ul>
+<li><b>Registrar un colaborador:</b> menú Registrar colaborador. Completa nombre, perfil, fecha de ingreso y correo. Verás los documentos que le corresponden según su perfil.</li>
+<li><b>Subir un documento:</b> entra al perfil del colaborador y toca Subir en el documento. Se aceptan PDF, Word o, en el Título, imagen (PNG o JPG). El archivo no puede pasar de 500 KB.</li>
+<li><b>Ver o descargar:</b> en el perfil, toca Ver versiones. Para descargar todo el expediente, toca Descargar expediente (ZIP).</li>
+<li><b>Cambiar el estado de un documento:</b> toca el estado en el perfil y elige Completo o Pendiente.</li>
+</ul>
+
+<h2 class="seccion">Qué significan los estados</h2>
+<ul>
+<li><b>Completo / Pendiente:</b> el documento ya está entregado o todavía falta.</li>
+<li><b>Vigente:</b> la versión actual y no está vencida.</li>
+<li><b>Vencido:</b> la versión actual ya pasó su fecha de vencimiento.</li>
+<li><b>Versión anterior:</b> una versión vieja. Cuenta la más nueva.</li>
+</ul>
+
+<h2 class="seccion">Pedir acceso o un cambio</h2>
+<ul>
+<li><b>Pedir acceso:</b> en la pantalla de inicio de sesión, toca Solicítalo aquí. Deja tu nombre, correo, profesión y motivo. Un editor creará tu cuenta.</li>
+<li><b>Pedir un cambio (profesional):</b> en Mi expediente, toca Solicitar cambio en el documento, o Cambiar mis datos. El cambio queda en espera hasta que un editor lo apruebe.</li>
+<li><b>Ver el estado:</b> en Mi expediente, la sección Historial muestra si tu solicitud está pendiente, aprobada o rechazada, con el motivo.</li>
+</ul>
+
+<h2 class="seccion">Emergencias</h2>
+<ul>
+<li><b>No puedo entrar:</b> revisa que escribes el mismo correo con el que te registraron. Si sigue sin entrar, tu correo no está registrado: avisa al encargado de sistemas.</li>
+<li><b>Sale "No hay conexión con la base de datos":</b> espera unos minutos y recarga la página. Si sigue igual, avisa al encargado de sistemas.</li>
+<li><b>No aparecen botones para cambiar datos:</b> tu rol es visor. Pide al encargado que te cambie a editor.</li>
+<li><b>No deja eliminar un colaborador:</b> tiene documentos con avance. Solo se eliminan colaboradores sin avance.</li>
+<li><b>El archivo no se sube:</b> revisa el tipo (PDF, Word o imagen en el Título) y que no pase de 500 KB.</li>
+</ul>
+
+<p class="nota">Encargado de sistemas: [Andrea Fernanda Pocasangre García] · [7602-6859]</p>
+{% endblock %}

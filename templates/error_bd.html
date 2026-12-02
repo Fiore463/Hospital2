@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block titulo %}Sin conexión{% endblock %}
+{% block contenido %}
+<h1>No hay conexión con la base de datos</h1>
+<p class="error">No se pudo conectar a MySQL. Enciende MySQL en XAMPP y recarga la página.</p>
+<div class="acciones"><a class="boton" href="/">Intentar de nuevo</a></div>
+{% endblock %}

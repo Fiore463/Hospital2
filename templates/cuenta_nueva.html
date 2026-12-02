@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block titulo %}Nueva cuenta{% endblock %}
+{% block contenido %}
+<h1>Nueva cuenta</h1>
+<p class="sub">Si la cuenta es de un profesional, ligala a su colaborador. Si deja la contraseña vacía, la persona solo podrá entrar con Microsoft.</p>
+<form method="POST" action="/cuentas/nueva" class="formulario">
+<input type="hidden" name="solicitud" value="{{ solicitud_id or '' }}">
+<label for="correo">Correo *</label>
+<input type="email" id="correo" name="correo" required maxlength="120" value="{{ datos.correo }}">
+<label for="nombre">Nombre *</label>
+<input type="text" id="nombre" name="nombre" required maxlength="100" value="{{ datos.nombre }}">
+<label for="rol">Rol *</label>
+<select id="rol" name="rol">
+{% for r in roles %}
+<option value="{{ r }}" {% if datos.rol == r %}selected{% endif %}>{{ r|capitalize }}</option>
+{% endfor %}
+</select>
+<label for="empleado_id">Colaborador ligado (solo para profesional)</label>
+<select id="empleado_id" name="empleado_id">
+<option value="">-- Ninguno --</option>
+{% for c in colaboradores %}
+<option value="{{ c.id }}" {% if datos.empleado_id|string == c.id|string %}selected{% endif %}>{{ c.nombre }}</option>
+{% endfor %}
+</select>
+<label for="clave">Contraseña (opcional)</label>
+<input type="password" id="clave" name="clave" maxlength="100">
+<button type="submit">Crear cuenta</button>
+</form>
+<div class="acciones"><a class="boton gris" href="/cuentas">Volver a cuentas</a></div>
+{% endblock %}

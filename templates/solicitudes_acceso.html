@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Solicitudes de acceso{% endblock %}
+{% block contenido %}
+<h1>Solicitudes de acceso</h1>
+<p class="sub">Personas que pidieron cuenta desde el inicio de sesión. Aprueba creando su cuenta o rechaza la solicitud.</p>
+<table>
+<tr><th>Nombre</th><th>Correo</th><th>Profesión</th><th>Motivo</th><th>Fecha</th><th>Acciones</th></tr>
+{% for f in filas %}
+<tr>
+<td>{{ f.nombre }}</td>
+<td>{{ f.correo }}</td>
+<td>{{ f.profesion or "-" }}</td>
+<td>{{ f.motivo }}</td>
+<td>{{ f.fecha_solicitud }}</td>
+<td class="acciones-fila">
+<a href="/cuentas/nueva?solicitud={{ f.id }}">Crear cuenta</a> ·
+<form method="POST" action="/solicitudes-acceso/{{ f.id }}/rechazar" style="display:inline">
+<button type="submit" class="peligro">Rechazar</button>
+</form>
+</td>
+</tr>
+{% else %}
+<tr><td colspan="6">No hay solicitudes de acceso pendientes.</td></tr>
+{% endfor %}
+</table>
+<div class="acciones"><a class="boton gris" href="/">Volver al dashboard</a></div>
+{% endblock %}

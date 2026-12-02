@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block titulo %}Subir archivo{% endblock %}
+{% block contenido %}
+<h1>Subir archivo</h1>
+<p>Colaborador: <strong>{{ doc.nombre }}</strong><br>
+Documento: <strong>{{ doc.documento }}</strong><br>
+Estado actual: <strong>{{ doc.estado }}</strong></p>
+<!-- Los errores ya no van aquí: base.html los muestra en la ventana "Revisa este dato" -->
+<!-- enctype="multipart/form-data" es obligatorio: sin él el archivo nunca llega al servidor -->
+<form method="POST" action="/documentos/{{ doc.id }}/subir" enctype="multipart/form-data" class="formulario">
+<label for="archivo">Archivo</label>
+{% if con_imagen %}
+<input type="file" id="archivo" name="archivo" accept=".pdf,.doc,.docx,.png,.jpg,.jpeg">
+<p>Permitidos: .pdf, .doc, .docx, .png o .jpg. Tamaño máximo: {{ tamano_kb }} KB.</p>
+{% else %}
+<input type="file" id="archivo" name="archivo" accept=".pdf,.doc,.docx">
+<p>Permitidos: .pdf, .doc o .docx. Tamaño máximo: {{ tamano_kb }} KB.</p>
+{% endif %}
+<label for="fecha_vencimiento">Fecha de vencimiento{% if requiere_fecha %} (obligatoria){% else %} (opcional){% endif %}</label>
+<!-- type="date" muestra un calendario y envía la fecha como AAAA-MM-DD -->
+<input type="date" id="fecha_vencimiento" name="fecha_vencimiento">
+<button type="submit">Subir</button>
+</form>
+<p>Cada subida se guarda como una versión nueva; las anteriores se conservan.</p>
+{% endblock %}

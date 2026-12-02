@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block titulo %}Solicitar acceso{% endblock %}
+{% block contenido %}
+<h1>Solicitar acceso</h1>
+{% if enviado %}
+<p class="sub">Tu solicitud se envió. Un editor revisará tus datos y creará tu cuenta.</p>
+<div class="acciones"><a class="boton gris" href="/login">Volver al inicio de sesión</a></div>
+{% else %}
+<p class="sub">Si no tienes cuenta, deja tus datos. Un editor revisará la solicitud y creará tu acceso.</p>
+<form method="POST" action="/acceso/solicitar" class="formulario">
+<label for="nombre">Nombre completo *</label>
+<input type="text" id="nombre" name="nombre" required maxlength="120" value="{{ datos.nombre }}">
+<label for="correo">Correo *</label>
+<input type="email" id="correo" name="correo" required maxlength="120" value="{{ datos.correo }}">
+<label for="profesion">Profesión o cargo</label>
+<input type="text" id="profesion" name="profesion" maxlength="80" value="{{ datos.profesion }}">
+<label for="motivo">Motivo *</label>
+<input type="text" id="motivo" name="motivo" required maxlength="255" value="{{ datos.motivo }}">
+<button type="submit">Enviar solicitud</button>
+</form>
+<div class="acciones"><a class="boton gris" href="/login">Volver al inicio de sesión</a></div>
+{% endif %}
+{% endblock %}

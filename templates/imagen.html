@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}{{ doc["documento"] }}{% endblock %}
+{% block contenido %}
+<h1>{{ doc["documento"] }}</h1>
+<p class="sub">Colaborador: {{ doc["nombre"] }}</p>
+<div class="acciones">
+<a class="boton" href="/documentos/{{ doc['id'] }}/subir">Agregar imagen</a>
+<a class="boton gris" href="/documentos/{{ doc['id'] }}/versiones">Ver todas las versiones</a>
+<a class="boton gris" href="/empleados">Volver al listado</a>
+</div>
+<div class="visor">
+{% if imagenes %}
+<img class="principal" src="/archivos/ver/{{ imagenes[0]['id'] }}" alt="{{ doc['documento'] }} de {{ doc['nombre'] }}">
+<p class="sub">Imagen actual: {{ imagenes[0]["nombre_original"] }} (versión {{ imagenes[0]["version"] }})</p>
+{% if imagenes|length > 1 %}
+<div class="galeria">
+{% for i in imagenes[1:] %}
+<a href="/archivos/ver/{{ i['id'] }}"><img src="/archivos/ver/{{ i['id'] }}" alt="Versión {{ i['version'] }}">Versión {{ i["version"] }}</a>
+{% endfor %}
+</div>
+{% endif %}
+{% else %}
+<img class="principal" src="{{ url_for('static', filename='titulo_ejemplo.png') }}" alt="Título de ejemplo">
+<p class="sub">Todavía no hay una imagen subida: se muestra un título de ejemplo. Usa "Agregar imagen" para subir la real.</p>
+{% endif %}
+</div>
+{% endblock %}
