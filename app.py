@@ -138,6 +138,11 @@ def control_profesional(ruta):
         if archivo_es_mio(int(m.group(2))):
             return None
         abort(403)
+    m = re.match(r"^/archivos/(\d+)/solicitar-eliminar$", ruta)
+    if m:
+        if archivo_es_mio(int(m.group(1))):
+            return None
+        abort(403)
     abort(403)
 
 
@@ -1135,10 +1140,7 @@ def solicitar_documento(doc_id):
         motivo = request.form.get("motivo", "").strip()[:255]
         fecha_venc = None
         contenido = b""
-        cursor.execute("SELECT 1 AS ok FROM solicitudes WHERE documento_id = %s AND estado = 'Pendiente'", (doc_id,))
-        if cursor.fetchone() is not None:
-            error = "Ya tienes una solicitud pendiente para este documento."
-        elif archivo is None or archivo.filename == "":
+        if archivo is None or archivo.filename == "":
             error = "Elige un archivo para subir."
         elif not extension_valida(archivo.filename, doc["documento"]):
             error = "Solo se permiten archivos .pdf, .doc o .docx" + (", .png o .jpg." if con_imagen else ".")
@@ -1160,15 +1162,19 @@ def solicitar_documento(doc_id):
             elif requiere_fecha:
                 error = "La fecha de vencimiento es obligatoria para este documento."
         if error == "":
+            # La colaboradora sube directo: el archivo queda como nueva versión vigente
+            cursor.execute("SELECT MAX(version) AS ultima FROM archivos WHERE documento_id = %s", (doc_id,))
+            ultima = cursor.fetchone()["ultima"]
+            nueva = 1 if ultima is None else ultima + 1
             cursor.execute(
-                "INSERT INTO solicitudes (tipo, empleado_id, documento_id, correo_solicita, archivo_nombre, "
-                "contenido, fecha_vencimiento, motivo, estado) VALUES ('documento', %s, %s, %s, %s, %s, %s, %s, 'Pendiente')",
-                (doc["empleado_id"], doc_id, session.get("correo"), archivo.filename, contenido, fecha_venc,
-                 motivo or None))
+                "INSERT INTO archivos (documento_id, tipo_documento, nombre_original, version, fecha_vencimiento, contenido) "
+                "VALUES (%s, %s, %s, %s, %s, %s)",
+                (doc_id, doc["documento"], archivo.filename, nueva, fecha_venc, contenido))
+            cursor.execute("UPDATE documentos SET estado = 'Completo' WHERE id = %s", (doc_id,))
             conexion.commit()
             cursor.close()
             conexion.close()
-            registrar("Solicitar documento", doc["nombre"] + ": " + doc["documento"])
+            registrar("Subir documento", doc["nombre"] + ": " + doc["documento"] + " (versión " + str(nueva) + ")")
             return redirect("/mi-expediente")
     cursor.close()
     conexion.close()
@@ -1261,6 +1267,40 @@ def solicitud_archivo(sol_id):
     return send_file(io.BytesIO(fila["contenido"]), as_attachment=True, download_name=fila["archivo_nombre"])
 
 
+@app.route("/archivos/<int:archivo_id>/solicitar-eliminar", methods=["POST"])
+@solo_profesional
+def solicitar_eliminar_archivo(archivo_id):
+    if not archivo_es_mio(archivo_id):
+        abort(403)
+    motivo = request.form.get("motivo", "").strip()[:255]
+    conexion = conectar()
+    cursor = conexion.cursor(dictionary=True)
+    cursor.execute(
+        "SELECT a.id, a.nombre_original, a.version, d.id AS documento_id, d.documento, d.empleado_id, e.nombre "
+        "FROM archivos a JOIN documentos d ON d.id = a.documento_id "
+        "JOIN empleados e ON e.id = d.empleado_id WHERE a.id = %s", (archivo_id,))
+    archivo = cursor.fetchone()
+    if archivo is None:
+        cursor.close()
+        conexion.close()
+        abort(404)
+    # Solo una petición pendiente por archivo
+    cursor.execute("SELECT 1 AS ok FROM solicitudes WHERE tipo = 'eliminar' AND estado = 'Pendiente' "
+                   "AND datos_nuevos LIKE %s", ('%"archivo_id": ' + str(archivo_id) + '%',))
+    if cursor.fetchone() is None:
+        cursor.execute(
+            "INSERT INTO solicitudes (tipo, empleado_id, documento_id, correo_solicita, archivo_nombre, "
+            "datos_nuevos, motivo, estado) VALUES ('eliminar', %s, %s, %s, %s, %s, %s, 'Pendiente')",
+            (archivo["empleado_id"], archivo["documento_id"], session.get("correo"), archivo["nombre_original"],
+             json.dumps({"archivo_id": archivo_id, "version": archivo["version"]}), motivo or None))
+        conexion.commit()
+        registrar("Solicitar eliminar archivo", archivo["nombre"] + ": " + archivo["documento"]
+                  + " (versión " + str(archivo["version"]) + ")")
+    cursor.close()
+    conexion.close()
+    return redirect("/mi-expediente")
+
+
 @app.route("/solicitudes/<int:sol_id>/aprobar", methods=["POST"])
 @solo_editor
 def aprobar_solicitud(sol_id):
@@ -1284,6 +1324,13 @@ def aprobar_solicitud(sol_id):
             (sol["documento_id"], tipo_doc, sol["archivo_nombre"], nueva, sol["fecha_vencimiento"], sol["contenido"]))
         cursor.execute("UPDATE documentos SET estado = 'Completo' WHERE id = %s", (sol["documento_id"],))
         accion_detalle = tipo_doc + " (versión " + str(nueva) + ")"
+    elif sol["tipo"] == "eliminar":
+        datos_eliminar = json.loads(sol["datos_nuevos"])
+        cursor.execute("DELETE FROM archivos WHERE id = %s", (datos_eliminar["archivo_id"],))
+        cursor.execute("SELECT COUNT(*) AS n FROM archivos WHERE documento_id = %s", (sol["documento_id"],))
+        if cursor.fetchone()["n"] == 0:
+            cursor.execute("UPDATE documentos SET estado = 'Pendiente' WHERE id = %s", (sol["documento_id"],))
+        accion_detalle = "eliminar versión " + str(datos_eliminar["version"]) + " de " + str(sol["archivo_nombre"])
     else:
         nuevos = json.loads(sol["datos_nuevos"])
         cursor.execute(

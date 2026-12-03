@@ -17,7 +17,7 @@ Expediente {{ 'completo' if pendientes == 0 else 'incompleto' }}{% if pendientes
 <td>
 {% if d.imagen %}<a href="/documentos/{{ d.id }}/imagen">Ver imagen</a>{% else %}<a href="/documentos/{{ d.id }}/versiones">Ver versiones</a>{% endif %}
 {% if session.get('rol') == 'editor' %} | <a href="/documentos/{{ d.id }}/subir">Subir</a>{% endif %}
-{% if es_profesional %} | <a href="/documentos/{{ d.id }}/solicitar">Solicitar cambio</a>{% endif %}
+{% if es_profesional %} | <a href="/documentos/{{ d.id }}/solicitar">Subir archivo</a>{% endif %}
 </td>
 </tr>
 {% endmacro %}

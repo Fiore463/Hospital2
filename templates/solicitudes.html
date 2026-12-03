@@ -9,6 +9,8 @@
 <p class="sub">Pidió: {{ f.correo_solicita }} · Fecha: {{ f.fecha_solicitud }}{% if f.motivo %} · Motivo: {{ f.motivo }}{% endif %}</p>
 {% if f.tipo == 'documento' %}
 <p>Archivo: <a href="/solicitudes/{{ f.id }}/archivo">{{ f.archivo_nombre }}</a>{% if f.fecha_vencimiento %} · Vence: {{ f.fecha_vencimiento }}{% endif %}</p>
+{% elif f.tipo == 'eliminar' %}
+<p>Quiere <b>eliminar</b> el archivo {{ f.archivo_nombre }} (versión {{ f.datos.version }}). Si lo apruebas, se borra de forma permanente.</p>
 {% elif f.datos %}
 <table>
 <tr><th>Campo</th><th>Nuevo valor</th></tr>

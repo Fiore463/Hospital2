@@ -5,7 +5,7 @@
 <p class="sub">Colaborador: {{ doc["nombre"] }}</p>
 <div class="acciones">
 {% if session.get('rol') == 'editor' %}<a class="boton" href="/documentos/{{ doc['id'] }}/subir">Subir nueva versión</a>{% endif %}
-{% if session.get('rol') == 'profesional' %}<a class="boton" href="/documentos/{{ doc['id'] }}/solicitar">Solicitar cambio</a>
+{% if session.get('rol') == 'profesional' %}<a class="boton" href="/documentos/{{ doc['id'] }}/solicitar">Subir archivo</a>
 <a class="boton gris" href="/mi-expediente">Volver a mi expediente</a>{% else %}<a class="boton gris" href="/empleados">Volver al listado</a>{% endif %}
 </div>
 <table>
@@ -17,7 +17,13 @@
 <td>{{ f.datos["fecha_subida"] }}</td>
 <td>{{ f.datos["fecha_vencimiento"] or "-" }}</td>
 <td><span class="badge {{ f.clase }}">{{ f.estado }}</span></td>
-<td><a href="/archivos/descargar/{{ f.datos['id'] }}">Descargar</a></td>
+<td><a href="/archivos/descargar/{{ f.datos['id'] }}">Descargar</a>
+{% if session.get('rol') == 'profesional' %}
+<form method="POST" action="/archivos/{{ f.datos['id'] }}/solicitar-eliminar" style="display:inline">
+<input type="text" name="motivo" placeholder="Motivo" maxlength="255" required>
+<button type="submit" class="peligro">Pedir eliminar</button>
+</form>
+{% endif %}</td>
 </tr>
 {% else %}
 <tr><td colspan="6">Todavía no hay archivos subidos para este documento.</td></tr>

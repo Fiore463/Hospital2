@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block titulo %}Solicitar cambio de documento{% endblock %}
+{% block titulo %}Subir archivo{% endblock %}
 {% block contenido %}
-<h1>Solicitar cambio</h1>
+<h1>Subir archivo</h1>
 <p>Documento: <strong>{{ doc.documento }}</strong><br>
-Tu solicitud se guarda como pendiente. Un editor la aprobará o la rechazará; hasta entonces tu versión actual sigue vigente.</p>
+El archivo queda guardado como la versión vigente de inmediato. Si te equivocas, puedes pedir que se elimine y un editor lo aprobará.</p>
 <form method="POST" action="/documentos/{{ doc.id }}/solicitar" enctype="multipart/form-data" class="formulario">
 <label for="archivo">Archivo</label>
 {% if con_imagen %}
@@ -17,7 +17,7 @@ Tu solicitud se guarda como pendiente. Un editor la aprobará o la rechazará; h
 <input type="date" id="fecha_vencimiento" name="fecha_vencimiento">
 <label for="motivo">Motivo (opcional)</label>
 <input type="text" id="motivo" name="motivo" maxlength="255">
-<button type="submit">Enviar solicitud</button>
+<button type="submit">Subir archivo</button>
 </form>
 <div class="acciones"><a class="boton gris" href="/mi-expediente">Volver a mi expediente</a></div>
 {% endblock %}
