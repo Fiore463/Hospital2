@@ -738,9 +738,11 @@ def resumen():
     for emp in empleados:
         # Última versión de cada documento requerido (sin traer el LONGBLOB)
         cursor.execute(
+            # TiDB no admite subconsultas dentro del ON: la última versión sale de una tabla auxiliar
             "SELECT d.documento, a.version, a.fecha_vencimiento FROM documentos d "
-            "LEFT JOIN archivos a ON a.documento_id = d.id "
-            "AND a.version = (SELECT MAX(version) FROM archivos WHERE documento_id = d.id) "
+            "LEFT JOIN (SELECT documento_id, MAX(version) AS ultima FROM archivos GROUP BY documento_id) m "
+            "ON m.documento_id = d.id "
+            "LEFT JOIN archivos a ON a.documento_id = d.id AND a.version = m.ultima "
             "WHERE d.empleado_id = %s", (emp["id"],))
         docs = cursor.fetchall()
         total = len(docs)
@@ -784,9 +786,10 @@ def resumen():
     cursor.execute(
         "SELECT SUM(a.fecha_vencimiento < CURDATE()) AS vencidos, "
         "SUM(a.fecha_vencimiento >= CURDATE()) AS por_vencer "
-        "FROM archivos a WHERE a.fecha_vencimiento IS NOT NULL "
-        "AND a.fecha_vencimiento <= CURDATE() + INTERVAL 30 DAY "
-        "AND a.version = (SELECT MAX(version) FROM archivos WHERE documento_id = a.documento_id)")
+        "FROM archivos a JOIN (SELECT documento_id, MAX(version) AS ultima FROM archivos GROUP BY documento_id) m "
+        "ON m.documento_id = a.documento_id AND m.ultima = a.version "
+        "WHERE a.fecha_vencimiento IS NOT NULL "
+        "AND a.fecha_vencimiento <= CURDATE() + INTERVAL 30 DAY")
     fila_avisos = cursor.fetchone()
     avisos_vencidos = int(fila_avisos["vencidos"] or 0)
     avisos_por_vencer = int(fila_avisos["por_vencer"] or 0)
