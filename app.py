@@ -96,6 +96,8 @@ def solo_editor(f):
 @app.errorhandler(mysql.connector.Error)
 def error_base_datos(error):
     # Si MySQL está apagado, la página sigue viva y avisa en vez de romperse
+    # Registra el motivo real en los logs (sin contraseñas) para diagnosticar
+    print(f"[BD] Error de conexión: errno={getattr(error, 'errno', None)} msg={error}", flush=True)
     return render_template("error_bd.html"), 503
 
 # Portal obligatorio: sin sesión, solo se puede ver estas páginas
