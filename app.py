@@ -1312,5 +1312,68 @@ def rechazar_solicitud(sol_id):
     return redirect("/solicitudes")
 
 
+# ---------------------------------------------------------------
+# Esquema de la base: se aplica solo al arrancar, sin borrar datos.
+# Solo usa ALTER y CREATE IF NOT EXISTS (equivale a migracion_portal.sql
+# y migracion_roles_solicitudes.sql). Así no hace falta correr SQL a mano en TiDB.
+# ---------------------------------------------------------------
+SQL_ROLES_SOLICITUDES = [
+    "ALTER TABLE usuarios MODIFY rol VARCHAR(20) NOT NULL DEFAULT 'visor'",
+    """CREATE TABLE IF NOT EXISTS solicitudes_acceso (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        nombre VARCHAR(120) NOT NULL,
+        correo VARCHAR(120) NOT NULL,
+        profesion VARCHAR(80) NULL,
+        motivo VARCHAR(255) NOT NULL,
+        estado VARCHAR(12) NOT NULL DEFAULT 'Pendiente',
+        fecha_solicitud TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    ) ENGINE=InnoDB""",
+    """CREATE TABLE IF NOT EXISTS solicitudes (
+        id INT AUTO_INCREMENT PRIMARY KEY,
+        tipo VARCHAR(12) NOT NULL DEFAULT 'documento',
+        empleado_id INT NOT NULL,
+        documento_id INT NULL,
+        correo_solicita VARCHAR(120) NOT NULL,
+        archivo_nombre VARCHAR(255) NULL,
+        contenido LONGBLOB NULL,
+        fecha_vencimiento DATE NULL,
+        motivo VARCHAR(255) NULL,
+        datos_nuevos TEXT NULL,
+        estado VARCHAR(12) NOT NULL DEFAULT 'Pendiente',
+        respuesta VARCHAR(255) NULL,
+        fecha_solicitud TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        fecha_resolucion DATETIME NULL,
+        FOREIGN KEY (empleado_id) REFERENCES empleados(id) ON DELETE CASCADE,
+        FOREIGN KEY (documento_id) REFERENCES documentos(id) ON DELETE CASCADE
+    ) ENGINE=InnoDB""",
+]
+
+
+def asegurar_esquema():
+    try:
+        conexion = conectar()
+        cursor = conexion.cursor()
+        cursor.execute(
+            "SELECT COUNT(*) FROM information_schema.COLUMNS "
+            "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'usuarios' AND COLUMN_NAME = 'empleado_id'")
+        if cursor.fetchone()[0] == 0:
+            cursor.execute(
+                "ALTER TABLE usuarios ADD COLUMN empleado_id INT NULL, "
+                "ADD CONSTRAINT fk_usuario_empleado FOREIGN KEY (empleado_id) "
+                "REFERENCES empleados(id) ON DELETE SET NULL")
+            print("[BD] Migración portal aplicada (empleado_id)", flush=True)
+        for sentencia in SQL_ROLES_SOLICITUDES:
+            cursor.execute(sentencia)
+        conexion.commit()
+        cursor.close()
+        conexion.close()
+        print("[BD] Esquema verificado", flush=True)
+    except Exception as error:
+        # Si la base no responde, la app arranca igual y la pantalla de error avisa
+        print(f"[BD] No se pudo verificar el esquema: {error}", flush=True)
+
+
+asegurar_esquema()
+
 if __name__ == "__main__":
     app.run(debug=True)
