@@ -1357,13 +1357,18 @@ def asegurar_esquema():
             "SELECT COUNT(*) FROM information_schema.COLUMNS "
             "WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'usuarios' AND COLUMN_NAME = 'empleado_id'")
         if cursor.fetchone()[0] == 0:
+            # TiDB no admite columna y llave foránea en la misma sentencia: van separadas
+            cursor.execute("ALTER TABLE usuarios ADD COLUMN empleado_id INT NULL")
             cursor.execute(
-                "ALTER TABLE usuarios ADD COLUMN empleado_id INT NULL, "
-                "ADD CONSTRAINT fk_usuario_empleado FOREIGN KEY (empleado_id) "
+                "ALTER TABLE usuarios ADD CONSTRAINT fk_usuario_empleado FOREIGN KEY (empleado_id) "
                 "REFERENCES empleados(id) ON DELETE SET NULL")
             print("[BD] Migración portal aplicada (empleado_id)", flush=True)
         for sentencia in SQL_ROLES_SOLICITUDES:
-            cursor.execute(sentencia)
+            try:
+                cursor.execute(sentencia)
+            except mysql.connector.Error as error:
+                # Una tabla que ya existe o un ajuste ya hecho no debe frenar el resto
+                print(f"[BD] Sentencia omitida: {error}", flush=True)
         conexion.commit()
         cursor.close()
         conexion.close()
